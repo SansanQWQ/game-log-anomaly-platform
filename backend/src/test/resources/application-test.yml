@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:gamelog_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+
+app:
+  seed:
+    enabled: false
+  detection:
+    interval-ms: 3600000
+    cooldown-minutes: 10
+  jwt:
+    secret: test-secret-key-for-game-log-anomaly-platform-0123456789
+    expiration-ms: 3600000
+
+logging:
+  level:
+    root: warn
+    com.gamelog.anomaly: warn

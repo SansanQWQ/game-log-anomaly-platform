@@ -1,0 +1,47 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: game-log-anomaly
+  datasource:
+    # 默认使用 H2 文件数据库，clone 下来即可运行，无需安装 MySQL。
+    # 课程演示如需使用 MySQL：启动时加 --spring.profiles.active=mysql
+    url: jdbc:h2:file:./data/gamelog;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+app:
+  jwt:
+    # 生产环境请通过环境变量 APP_JWT_SECRET 覆盖
+    secret: ${APP_JWT_SECRET:game-log-anomaly-platform-secret-key-2026-change-me-in-production-0123456789}
+    expiration-ms: 86400000
+  detection:
+    interval-ms: 30000        # 定时检测间隔
+    cooldown-minutes: 10      # 同一服务器+规则的去重冷却时间
+  seed:
+    enabled: true
+  simulator:
+    enabled: true
+
+logging:
+  level:
+    root: info
+    com.gamelog.anomaly: info
