@@ -77,3 +77,41 @@ export function shortTime(value) {
   if (!value) return '-'
   return value.length > 16 ? value.slice(5, 16) : value
 }
+
+/** 把异常类型翻译成一句大白话，方便演示时解释。 */
+export function friendlyAnomalyText(anomaly) {
+  if (!anomaly) return ''
+  if (anomaly.type === 'ERROR_COUNT') {
+    return '错误日志在短时间内明显变多，服务器可能出了问题。'
+  }
+  if (anomaly.type === 'KEYWORD') {
+    return '日志里出现了需要警惕的关键字。'
+  }
+  if (anomaly.type === 'LOG_RATE') {
+    return '日志数量突然变多，可能是流量激增或异常刷屏。'
+  }
+  return ''
+}
+
+/** 规则类型的通俗说明。 */
+export function ruleTypeHint(type) {
+  if (type === 'ERROR_COUNT') {
+    return '最近的日志里，指定级别的条数超过阈值就报警。'
+  }
+  if (type === 'KEYWORD') {
+    return '日志里出现某个关键字超过阈值就报警，比如 OutOfMemoryError。'
+  }
+  return '一段时间内日志数量突然变多就报警。'
+}
+
+/** 针对 OOM / 超时日志的一句通俗解释。 */
+export function logMessageTip(message) {
+  if (!message) return ''
+  if (message.includes('OutOfMemoryError')) {
+    return 'OOM：程序内存不够用了，服务器可能卡死或退出。'
+  }
+  if (/timeout/i.test(message)) {
+    return '超时：等待响应时间太久，匹配服或数据库可能变慢。'
+  }
+  return ''
+}

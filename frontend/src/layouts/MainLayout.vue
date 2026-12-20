@@ -41,6 +41,10 @@
         </div>
         <div class="topbar-right">
           <div class="live-pill"><span class="dot"></span> 检测引擎运行中</div>
+          <el-button class="guide-btn" @click="guideVisible = true">
+            <el-icon><Guide /></el-icon>
+            <span>演示指引</span>
+          </el-button>
           <el-dropdown @command="onCommand">
             <div class="user-chip">
               <div class="avatar sm">{{ initial }}</div>
@@ -65,11 +69,58 @@
         </router-view>
       </main>
     </div>
+
+    <el-drawer v-model="guideVisible" title="三分钟演示路线" size="420px">
+      <div class="guide-body">
+        <p class="guide-intro">不确定怎么演示？按下面顺序点就行。</p>
+        <div class="guide-step" @click="go('/dashboard')">
+          <b>1</b>
+          <div>
+            <strong>看总览</strong>
+            <span>先讲服务器、今日日志和待处理异常</span>
+          </div>
+        </div>
+        <div class="guide-step" @click="go('/logs?level=ERROR')">
+          <b>2</b>
+          <div>
+            <strong>看一条错误日志</strong>
+            <span>筛选 ERROR，点开详情</span>
+          </div>
+        </div>
+        <div class="guide-step" @click="go('/dashboard')">
+          <b>3</b>
+          <div>
+            <strong>模拟一次故障</strong>
+            <span>回看板点“模拟一次故障”，会新增异常</span>
+          </div>
+        </div>
+        <div class="guide-step" @click="go('/anomalies')">
+          <b>4</b>
+          <div>
+            <strong>处理异常</strong>
+            <span>先确认，再标记解决</span>
+          </div>
+        </div>
+        <div class="guide-step" @click="go('/rules')">
+          <b>5</b>
+          <div>
+            <strong>看检测规则</strong>
+            <span>说明三类规则即可</span>
+          </div>
+        </div>
+        <div class="guide-accounts">
+          <span>演示账号</span>
+          <code>admin / admin123</code>
+          <code>analyst / analyst123</code>
+          <code>viewer / viewer123</code>
+        </div>
+      </div>
+    </el-drawer>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { clearAuth, getUser, roleLabel } from '../utils/auth'
@@ -77,6 +128,7 @@ import { logout } from '../api/auth'
 
 const route = useRoute()
 const router = useRouter()
+const guideVisible = ref(false)
 
 const menus = [
   { path: '/dashboard', title: '监控总览', icon: 'DataLine' },
@@ -120,6 +172,11 @@ function onCommand(command) {
   if (command === 'logout') {
     handleLogout()
   }
+}
+
+function go(path) {
+  guideVisible.value = false
+  router.push(path)
 }
 </script>
 
@@ -320,6 +377,95 @@ function onCommand(command) {
   white-space: nowrap;
 }
 
+.guide-btn {
+  border-radius: 999px;
+  border-color: #dbe4f7;
+  color: #3559d6;
+  background: #fff;
+  font-size: 12px;
+  padding: 8px 12px;
+}
+
+.guide-btn:hover {
+  border-color: #9db4ff;
+  color: #2f56c8;
+  background: #f5f8ff;
+}
+
+.guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide-intro {
+  margin: 0 0 4px;
+  color: #667085;
+  font-size: 13px;
+}
+
+.guide-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  border: 1px solid #e7ecf5;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.guide-step:hover {
+  border-color: #b8c9ff;
+  background: #f8faff;
+}
+
+.guide-step b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eef3ff;
+  color: #3559d6;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.guide-step div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.guide-step strong {
+  font-size: 13px;
+  color: #1d2939;
+}
+
+.guide-step span {
+  font-size: 12px;
+  color: #667085;
+  line-height: 1.5;
+}
+
+.guide-accounts {
+  margin-top: 10px;
+  padding: 14px;
+  background: #f8faff;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #667085;
+}
+
+.guide-accounts code {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  color: #344054;
+}
+
 .dot {
   width: 7px;
   height: 7px;
@@ -390,6 +536,9 @@ function onCommand(command) {
     padding: 6px 16px 24px;
   }
   .live-pill {
+    display: none;
+  }
+  .guide-btn span {
     display: none;
   }
 }

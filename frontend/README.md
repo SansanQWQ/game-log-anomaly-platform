@@ -27,6 +27,13 @@ pnpm preview
 
 产物在 `dist/`，部署时将 `/api` 反向代理到后端即可。
 
+**单文件模式（v1.1+）**：前端使用 hash 路由并以 `/api/` 为资源前缀构建，复制到后端 `src/main/resources/static` 后，只需 JDK 即可运行完整系统：
+
+```bash
+VITE_ROUTER_MODE=hash pnpm build --base=/api/
+# 将 dist/ 内容复制到 ../backend/src/main/resources/static/
+```
+
 ## 页面
 
 | 路由 | 页面 | 说明 |

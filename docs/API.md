@@ -5,6 +5,7 @@
 | 项 | 说明 |
 |---|---|
 | Base URL | `http://localhost:8080/api` |
+| 内置控制台 | `http://localhost:8080/api/`（v1.1 起前端页面已打包进后端 jar） |
 | Content-Type | `application/json; charset=UTF-8` |
 | 认证方式 | `Authorization: Bearer <JWT>` |
 | 时间格式 | `yyyy-MM-dd HH:mm:ss`（Asia/Shanghai） |

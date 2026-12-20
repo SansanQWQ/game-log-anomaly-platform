@@ -21,7 +21,7 @@
           </el-select>
           <el-input
             v-model="filters.keyword"
-            placeholder="搜索日志内容 / Logger / TraceId"
+            placeholder="搜索日志内容"
             style="width: 195px"
             clearable
             :prefix-icon="Search"
@@ -107,6 +107,13 @@
           <LevelTag :level="currentLog.level" />
           <el-tag type="info" size="small">{{ currentLog.serverName }}</el-tag>
         </div>
+        <el-alert
+          v-if="messageTip"
+          :title="messageTip"
+          type="info"
+          :closable="false"
+          show-icon
+        />
         <el-descriptions :column="1" border size="small">
           <el-descriptions-item label="日志 ID">{{ currentLog.id }}</el-descriptions-item>
           <el-descriptions-item label="日志时间">{{ currentLog.logTime }}</el-descriptions-item>
@@ -196,14 +203,17 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, RefreshLeft, Search } from '@element-plus/icons-vue'
 import LevelTag from '../components/LevelTag.vue'
 import { deleteLog, ingestLog, queryLogs } from '../api/logs'
 import { listServers } from '../api/servers'
 import { can } from '../utils/auth'
+import { logMessageTip } from '../utils/format'
 
+const route = useRoute()
 const LEVELS = ['DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL']
 const canWrite = can('log:write')
 const canDelete = can('log:delete')
@@ -224,6 +234,7 @@ const filters = reactive({
 
 const detailVisible = ref(false)
 const currentLog = ref(null)
+const messageTip = computed(() => logMessageTip(currentLog.value?.message))
 
 const ingestVisible = ref(false)
 const saving = ref(false)
@@ -369,6 +380,10 @@ async function removeLog(row) {
 }
 
 onMounted(async () => {
+  // 支持从看板的“看错误日志”直接带筛选条件进入
+  if (route.query.level) {
+    filters.level = String(route.query.level).toUpperCase()
+  }
   await Promise.all([loadServers(), loadLogs()])
 })
 </script>

@@ -18,9 +18,14 @@
         <strong>{{ stats.resolved }}</strong>
       </div>
       <div class="mini-card critical">
-        <span class="mini-label">未处理严重异常</span>
+        <span class="mini-label">严重待处理</span>
         <strong>{{ stats.critical }}</strong>
       </div>
+    </div>
+
+    <div class="process-tip">
+      <strong>处理流程</strong>
+      <span>待处理 → 确认（开始处理）→ 解决（问题恢复）</span>
     </div>
 
     <div class="page-card">
@@ -95,7 +100,7 @@
               <el-button
                 v-if="canHandle && row.status !== 'RESOLVED'"
                 link
-                type="warning"
+                type="primary"
                 @click="openHandle(row)"
               >
                 处理
@@ -132,6 +137,9 @@
           <el-tag :type="statusMeta(currentAnomaly.status).type">{{ statusMeta(currentAnomaly.status).label }}</el-tag>
         </div>
         <h3 class="detail-title">{{ currentAnomaly.title }}</h3>
+        <p v-if="friendlyAnomalyText(currentAnomaly)" class="friendly-text">
+          {{ friendlyAnomalyText(currentAnomaly) }}
+        </p>
         <p class="detail-desc">{{ currentAnomaly.description }}</p>
         <el-descriptions :column="2" border size="small">
           <el-descriptions-item label="服务器">{{ currentAnomaly.serverName }}</el-descriptions-item>
@@ -154,6 +162,7 @@
           :closable="false"
           show-icon
         />
+        <div class="handle-hint">确认 = 我正在处理；解决 = 问题已经恢复。处理人和时间会自动记录。</div>
         <el-radio-group v-model="handleStatus" class="handle-options">
           <el-radio value="ACKNOWLEDGED" border>确认异常（处理中）</el-radio>
           <el-radio value="RESOLVED" border>标记为已解决</el-radio>
@@ -174,7 +183,7 @@ import { Aim, RefreshLeft } from '@element-plus/icons-vue'
 import { detectAnomalies, getAnomalyStats, handleAnomaly, queryAnomalies } from '../api/anomalies'
 import { listServers } from '../api/servers'
 import { can } from '../utils/auth'
-import { ruleTypeMeta, severityMeta, statusMeta } from '../utils/format'
+import { friendlyAnomalyText, ruleTypeMeta, severityMeta, statusMeta } from '../utils/format'
 
 const canHandle = can('anomaly:handle')
 
@@ -317,6 +326,24 @@ onMounted(async () => {
   margin-bottom: 16px;
 }
 
+.process-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: #f8faff;
+  border: 1px solid #e7ecf5;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #667085;
+}
+
+.process-tip strong {
+  color: #3559d6;
+  font-weight: 600;
+}
+
 .mini-card {
   display: flex;
   flex-direction: column;
@@ -389,6 +416,19 @@ onMounted(async () => {
   border-radius: 10px;
   color: #7a4b0f;
   font-size: 13px;
+  line-height: 1.7;
+}
+
+.friendly-text {
+  margin: 0 0 10px;
+  color: #344054;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.handle-hint {
+  font-size: 12px;
+  color: #667085;
   line-height: 1.7;
 }
 

@@ -36,6 +36,8 @@
 | 异常处置 | 异常列表与统计、确认（ACKNOWLEDGED）、解决（RESOLVED）、处理人与处理时间留痕 |
 | 监控看板 | 服务器在线数、今日日志 / 错误量、待处理异常、24 小时趋势、级别分布、服务器 TOP、最新异常 |
 | 演示模拟器 | 随机生成日志、一键注入 OOM / 超时故障并立即检测、重置演示数据 |
+| 演示体验 | 看板“演示三步”快捷入口、顶部“演示指引”抽屉、模拟故障结果弹窗、OOM / 超时通俗解释 |
+| 单文件运行 | 前端构建产物打包进后端 jar，只需 JDK 17 即可运行完整系统 |
 
 ## 技术栈
 
@@ -91,10 +93,10 @@ flowchart LR
 
 - JDK 17+
 - Maven 3.9+（项目自带 Maven Wrapper，可省略）
-- Node.js 18+、pnpm 或 npm
+- Node.js 18+（仅前端开发模式需要）
 - MySQL 8（可选，默认使用 H2）
 
-### 1. 启动后端
+### 方式一：一键演示（推荐，只需 JDK 17）
 
 ```bash
 cd backend
@@ -104,12 +106,23 @@ mvnw.cmd spring-boot:run
 ./mvnw spring-boot:run
 ```
 
+也可以先打包，再运行单个 jar（前端页面已包含在内）：
+
+```bash
+cd backend
+mvnw.cmd -DskipTests package
+java -jar target/game-log-anomaly-backend-1.1.0.jar
+```
+
+打开 <http://localhost:8080/api/> 即可使用完整系统，**不需要启动 Node 或 MySQL**。Windows 用户也可以直接双击项目根目录的 `start-demo.bat`。
+
 首次启动会自动建表并写入演示数据：3 个账号、5 台服务器、5 条规则、760 条近 24 小时日志，并立即检测出 4 条异常。
 
+- 页面地址：<http://localhost:8080/api/>
 - 接口地址：<http://localhost:8080/api>
 - H2 控制台：<http://localhost:8080/api/h2-console>（JDBC URL：`jdbc:h2:file:./data/gamelog`，用户名 `sa`，密码为空）
 
-### 2. 启动前端
+### 方式二：前端开发模式
 
 ```bash
 cd frontend
@@ -119,14 +132,14 @@ pnpm dev
 
 访问 <http://localhost:3000>。Vite 已把 `/api` 代理到 `http://localhost:8080`。
 
-### 3. 运行测试
+### 运行测试
 
 ```bash
 cd backend
 mvn test
 ```
 
-共 13 个测试，覆盖 JWT、注册登录、匿名访问 401、VIEWER 越权 403、日志过滤分页、异常检测阈值与冷却去重。
+共 14 个测试，覆盖 JWT、注册登录、匿名访问 401、VIEWER 越权 403、日志过滤分页、异常检测阈值与冷却去重、单文件模式静态页面可访问。
 
 ## 演示账号
 
@@ -181,6 +194,10 @@ mvn spring-boot:run -Dspring-boot.run.profiles=mysql
 |---|---|
 | ![看板](docs/screenshots/02-dashboard.png) | ![规则](docs/screenshots/06-rules.png) |
 
+| 演示三步 | 演示指引 |
+|---|---|
+| ![演示三步](docs/screenshots/02-dashboard.png) | ![演示指引](docs/screenshots/07-demo-guide.png) |
+
 ## 项目结构
 
 ```text
@@ -202,8 +219,9 @@ game-log-anomaly-platform/
 │       ├── main/resources/
 │       │   ├── application.yml          # 默认 H2
 │       │   ├── application-mysql.yml    # MySQL profile
-│       │   └── schema.sql
-│       └── test/                        # 13 个测试
+│       │   ├── schema.sql
+│       │   └── static/                  # 内置前端页面（单文件模式）
+│       └── test/                        # 14 个测试
 ├── frontend/
 │   ├── src/
 │   │   ├── api/                         # Axios 实例与各模块 API
@@ -218,7 +236,9 @@ game-log-anomaly-platform/
 │   ├── 数据库设计.md
 │   ├── 系统设计说明.md
 │   ├── 演示脚本.md
+│   ├── 三分钟演示小抄.md
 │   └── screenshots/
+├── start-demo.bat
 └── README.md
 ```
 
@@ -247,7 +267,7 @@ game-log-anomaly-platform/
 
 - 规则窗口默认 300 秒，可按规则配置（30 秒 ~ 24 小时）。
 - 异常记录保存 `rule_name`、`anomaly_type`、`severity` 快照，删除规则不会影响历史异常。
-- “模拟故障”会忽略冷却，只针对目标服务器立即检测，保证演示时每次都有新异常。
+- “模拟一次故障”会忽略冷却，只针对目标服务器立即检测，保证演示时每次都有新异常。
 - 实现：`backend/src/main/java/com/gamelog/anomaly/service/AnomalyDetectionService.java`
 
 ### 安全设计
@@ -324,7 +344,7 @@ mvn test
 | 测试类 | 覆盖内容 |
 |---|---|
 | `JwtUtilTest` | 生成/解析、角色声明、篡改拒绝、过期拒绝 |
-| `AuthAndSecurityTest` | 注册写入 BCrypt、登录返回 token、匿名 401、VIEWER 403、重复注册 409 |
+| `AuthAndSecurityTest` | 注册写入 BCrypt、登录返回 token、匿名 401、VIEWER 403、重复注册 409、单文件模式首页可匿名访问 |
 | `LogApiTest` | 级别过滤、分页、服务器名称关联、级别归一化、非法级别 400 |
 | `AnomalyDetectionTest` | 错误计数触发、阈值不足不触发、关键字规则、冷却去重 |
 
@@ -336,9 +356,11 @@ mvn test
 
 1. 使用 `admin / admin123` 登录，展示监控总览与 24 小时趋势。
 2. 进入日志检索，按 `ERROR` 过滤，打开一条 OOM 日志详情。
-3. 回到看板点击“模拟故障”，观察新增异常。
+3. 回到看板点击“模拟一次故障”，弹窗会列出新增异常，点“去处理异常”。
 4. 进入异常中心，先“确认”再“解决”，展示状态与处理人留痕。
 5. 进入检测规则，展示三类规则与启停；用 `viewer` 账号演示 403 越权拦截。
+
+页面顶部还有 **“演示指引”** 按钮，忘记下一步时可以随时打开。
 
 ## 文档
 
@@ -346,6 +368,22 @@ mvn test
 - [数据库设计](docs/数据库设计.md)
 - [系统设计说明](docs/系统设计说明.md)
 - [答辩演示脚本](docs/演示脚本.md)
+- [三分钟演示小抄](docs/三分钟演示小抄.md)
+
+## 更新记录
+
+### v1.1.0
+
+- 适老化/新手友好改造：看板新增“演示三步”，顶部新增“演示指引”抽屉
+- 模拟故障后弹出结果清单，可一键进入异常中心
+- 异常中心增加处理流程提示、异常类型通俗解释；日志详情增加 OOM / 超时通俗解释
+- 检测规则增加类型说明，日志检索支持从看板带 `ERROR` 条件跳转
+- 新增单文件运行模式：前端打包进后端 jar，只需 JDK 17 即可运行
+- 新增 1 个静态页面访问测试，测试总数 14 个
+
+### v1.0.0
+
+- 初始完整版本：日志采集、三类规则检测、监控看板、异常处置闭环、JWT 权限
 
 ## 说明
 

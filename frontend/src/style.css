@@ -424,6 +424,12 @@ a {
   gap: 7px;
 }
 
+.demo-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #8494b4;
+}
+
 .chip {
   padding: 5px 9px;
   border: 1px solid #dbe4f7;

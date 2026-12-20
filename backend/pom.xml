@@ -13,7 +13,7 @@
 
     <groupId>com.gamelog</groupId>
     <artifactId>game-log-anomaly-backend</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <name>game-log-anomaly-backend</name>
     <description>游戏服务器日志采集与异常分析后端系统</description>
 

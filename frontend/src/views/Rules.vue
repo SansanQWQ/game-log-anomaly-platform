@@ -5,7 +5,7 @@
       type="info"
       :closable="false"
       show-icon
-      title="检测引擎每 30 秒扫描一次规则；同一台服务器 + 同一条规则在冷却时间内只会生成一条异常，避免重复告警。"
+      title="系统每 30 秒检查一次规则。同一台服务器、同一规则 10 分钟内只报一次，避免重复打扰。"
     />
 
     <div class="page-card">
@@ -105,6 +105,7 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <div class="rule-type-hint">{{ ruleTypeHint(form.ruleType) }}</div>
 
         <el-form-item v-if="form.ruleType === 'ERROR_COUNT'" label="日志级别" prop="levelFilter">
           <el-select v-model="form.levelFilter" style="width: 100%">
@@ -154,6 +155,7 @@ import { can } from '../utils/auth'
 import {
   formatWindow,
   ruleCondition,
+  ruleTypeHint,
   ruleTypeMeta,
   severityMeta
 } from '../utils/format'
@@ -362,5 +364,11 @@ onMounted(loadRules)
   margin: -8px 0 16px 100px;
   font-size: 11px;
   color: #98a2b3;
+}
+
+.rule-type-hint {
+  margin: -10px 0 16px 100px;
+  font-size: 12px;
+  color: #667085;
 }
 </style>

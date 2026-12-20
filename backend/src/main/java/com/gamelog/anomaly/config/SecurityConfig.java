@@ -56,6 +56,9 @@ public class SecurityConfig {
                         // 登录、注册、H2 控制台、错误页放行
                         .requestMatchers("/auth/login", "/auth/register",
                                 "/h2-console/**", "/error", "/actuator/health").permitAll()
+                        // 单文件演示模式下，前端静态资源需要匿名访问
+                        .requestMatchers("/", "/index.html", "/assets/**",
+                                "/favicon.ico", "/vite.svg").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exception -> exception

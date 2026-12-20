@@ -16,6 +16,7 @@ mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql
 启动后：
 
 - API：<http://localhost:8080/api>
+- 内置控制台：<http://localhost:8080/api/>（v1.1 起前端页面已打包进后端）
 - H2 控制台：<http://localhost:8080/api/h2-console>
   - JDBC URL：`jdbc:h2:file:./data/gamelog`
   - 用户名：`sa`，密码为空
@@ -26,7 +27,7 @@ mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql
 mvnw.cmd test
 ```
 
-13 个测试，使用 H2 内存库，不依赖本机 MySQL。
+14 个测试，使用 H2 内存库，不依赖本机 MySQL。
 
 ## 配置
 

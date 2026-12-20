@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
 import { getToken } from '../utils/auth'
 
 const routes = [
@@ -54,8 +54,14 @@ const routes = [
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' }
 ]
 
+// 开发/默认使用 history 模式；打包进后端 jar 的单文件演示模式使用 hash 模式，
+// 避免刷新时与后端 /api 路由冲突。
+const history = import.meta.env.VITE_ROUTER_MODE === 'hash'
+  ? createWebHashHistory()
+  : createWebHistory()
+
 const router = createRouter({
-  history: createWebHistory(),
+  history,
   routes
 })
 

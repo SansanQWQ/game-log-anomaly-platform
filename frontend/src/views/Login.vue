@@ -40,7 +40,7 @@
     <section class="form-panel">
       <div class="auth-card">
         <h2>欢迎回来</h2>
-        <p class="sub">登录 GameLog Sentinel 控制台</p>
+        <p class="sub">登录后即可查看游戏日志和异常</p>
 
         <el-form
           ref="formRef"
@@ -86,6 +86,7 @@
             <button class="chip" @click="fillAccount('analyst', 'analyst123')">analyst / analyst123</button>
             <button class="chip" @click="fillAccount('viewer', 'viewer123')">viewer / viewer123</button>
           </div>
+          <p class="demo-note">admin 管理员 · analyst 分析师 · viewer 只能查看</p>
         </div>
 
         <div class="auth-switch">

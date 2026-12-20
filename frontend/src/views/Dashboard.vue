@@ -5,9 +5,8 @@
         <div class="hero-badge"><span class="dot"></span> 实时监控</div>
         <h2>游戏服务器运行态势</h2>
         <p>
-          已接入 <strong>{{ summary.serverTotal }}</strong> 台服务器，累计采集
-          <strong>{{ formatNumber(summary.logTotal) }}</strong> 条日志，今日新增
-          <strong>{{ formatNumber(summary.logToday) }}</strong> 条，当前
+          共有 <strong>{{ summary.serverTotal }}</strong> 台服务器；今天采集
+          <strong>{{ formatNumber(summary.logToday) }}</strong> 条日志，发现
           <strong class="danger-text">{{ summary.openAnomalies }}</strong> 条异常待处理。
         </p>
       </div>
@@ -23,9 +22,17 @@
           :loading="simulating"
           @click="simulateIncidentAction"
         >
-          模拟故障
+          模拟一次故障
         </el-button>
       </div>
+    </div>
+
+    <div class="quick-steps">
+      <span class="quick-label">演示三步</span>
+      <el-button size="small" @click="goLogsError">1 看错误日志</el-button>
+      <el-button v-if="canHandle" size="small" @click="simulateIncidentAction">2 模拟一次故障</el-button>
+      <el-button size="small" @click="goAnomalies">3 处理异常</el-button>
+      <span class="quick-tip">第一次演示按顺序点即可</span>
     </div>
 
     <div class="stat-grid">
@@ -35,7 +42,7 @@
         suffix="台"
         icon="Monitor"
         tone="blue"
-        hint="检测引擎每 30 秒扫描一次"
+        hint="每 30 秒自动检测"
       />
       <StatCard
         title="今日采集日志"
@@ -49,22 +56,22 @@
         :value="summary.errorToday"
         icon="WarningFilled"
         tone="red"
-        hint="含 ERROR 与 FATAL 级别"
+        hint="包含错误和致命日志"
       />
       <StatCard
         title="待处理异常"
         :value="summary.openAnomalies"
         icon="BellFilled"
         tone="orange"
-        :hint="`严重级别 ${summary.criticalAnomalies} 条`"
+        :hint="`其中严重 ${summary.criticalAnomalies} 条`"
       />
     </div>
 
     <div class="chart-grid">
       <div class="page-card chart-card wide">
         <div class="section-title">
-          <h3>日志量趋势</h3>
-          <span class="sub">近 24 小时 · 按小时聚合</span>
+          <h3>日志数量趋势</h3>
+          <span class="sub">近 24 小时 · 按小时统计</span>
         </div>
         <div ref="trendRef" class="chart"></div>
       </div>
@@ -117,17 +124,42 @@
         </div>
       </div>
     </div>
+
+    <el-dialog v-model="incidentVisible" title="模拟故障完成" width="480px">
+      <div v-if="incidentResult">
+        <el-alert
+          :title="`系统新发现 ${incidentResult.created} 条异常`"
+          type="warning"
+          :closable="false"
+          show-icon
+        />
+        <div class="incident-lines">
+          <div v-for="item in incidentResult.anomalies" :key="item.id" class="incident-line">
+            <span>{{ item.title }}</span>
+            <el-tag size="small" :type="severityMeta(item.severity).type">
+              {{ severityMeta(item.severity).label }}
+            </el-tag>
+          </div>
+        </div>
+        <p class="muted">这些异常已进入异常中心，等待确认和处理。</p>
+      </div>
+      <template #footer>
+        <el-button @click="incidentVisible = false">留在看板</el-button>
+        <el-button type="primary" @click="goAnomaliesFromDialog">去处理异常</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Aim, MagicStick, Refresh } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import StatCard from '../components/StatCard.vue'
 import { can } from '../utils/auth'
-import { formatNumber, statusMeta } from '../utils/format'
+import { formatNumber, severityMeta, statusMeta } from '../utils/format'
 import {
   getLevelDistribution,
   getRecentAnomalies,
@@ -138,11 +170,14 @@ import {
 import { detectAnomalies } from '../api/anomalies'
 import { simulateIncident } from '../api/simulator'
 
+const router = useRouter()
 const canHandle = can('anomaly:handle')
 
 const loading = ref(false)
 const detecting = ref(false)
 const simulating = ref(false)
+const incidentVisible = ref(false)
+const incidentResult = ref(null)
 
 const summary = reactive({
   serverTotal: 0,
@@ -353,14 +388,27 @@ async function simulateIncidentAction() {
   simulating.value = true
   try {
     const res = await simulateIncident()
-    const created = res.data?.created ?? 0
-    ElMessage.warning(`已注入一次故障（OOM / 超时），新增 ${created} 条异常`)
+    incidentResult.value = res.data
+    incidentVisible.value = true
     await loadAll()
   } catch (error) {
     ElMessage.error(error.message || '模拟故障失败')
   } finally {
     simulating.value = false
   }
+}
+
+function goLogsError() {
+  router.push({ path: '/logs', query: { level: 'ERROR' } })
+}
+
+function goAnomalies() {
+  router.push('/anomalies')
+}
+
+function goAnomaliesFromDialog() {
+  incidentVisible.value = false
+  router.push('/anomalies')
 }
 
 function handleResize() {
@@ -431,6 +479,49 @@ onUnmounted(() => {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.quick-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: #f8faff;
+  border: 1px solid #e7ecf5;
+  border-radius: 12px;
+}
+
+.quick-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3559d6;
+  margin-right: 2px;
+}
+
+.quick-tip {
+  font-size: 12px;
+  color: #98a2b3;
+  margin-left: auto;
+}
+
+.incident-lines {
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.incident-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  background: #f8faff;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
 .stat-grid {
