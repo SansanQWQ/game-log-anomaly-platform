@@ -111,7 +111,7 @@ mvnw.cmd spring-boot:run
 ```bash
 cd backend
 mvnw.cmd -DskipTests package
-java -jar target/game-log-anomaly-backend-1.1.0.jar
+java -jar target/game-log-anomaly-backend-1.2.0.jar
 ```
 
 打开 <http://localhost:8080/api/> 即可使用完整系统，**不需要启动 Node 或 MySQL**。Windows 用户也可以直接双击项目根目录的 `start-demo.bat`。
@@ -139,7 +139,7 @@ cd backend
 mvn test
 ```
 
-共 14 个测试，覆盖 JWT、注册登录、匿名访问 401、VIEWER 越权 403、日志过滤分页、异常检测阈值与冷却去重、单文件模式静态页面可访问。
+共 24 个测试，覆盖 JWT、注册登录、匿名访问 401、VIEWER 越权 403、日志过滤分页、异常检测阈值与冷却去重、服务器与规则维护、看板统计、异常统计、单文件模式静态页面可访问。
 
 ## 演示账号
 
@@ -221,7 +221,7 @@ game-log-anomaly-platform/
 │       │   ├── application-mysql.yml    # MySQL profile
 │       │   ├── schema.sql
 │       │   └── static/                  # 内置前端页面（单文件模式）
-│       └── test/                        # 14 个测试
+│       └── test/                        # 24 个测试
 ├── frontend/
 │   ├── src/
 │   │   ├── api/                         # Axios 实例与各模块 API
@@ -347,6 +347,7 @@ mvn test
 | `AuthAndSecurityTest` | 注册写入 BCrypt、登录返回 token、匿名 401、VIEWER 403、重复注册 409、单文件模式首页可匿名访问 |
 | `LogApiTest` | 级别过滤、分页、服务器名称关联、级别归一化、非法级别 400 |
 | `AnomalyDetectionTest` | 错误计数触发、阈值不足不触发、关键字规则、冷却去重 |
+| `MoreApiTest` | 服务器新增/修改/删除冲突、规则增删改查、批量日志、看板汇总/趋势/分布/TOP、异常统计、观察员越权 |
 
 测试使用 H2 内存库与 `test` profile，不依赖本机 MySQL，也不会写入演示数据库。
 
@@ -371,6 +372,12 @@ mvn test
 - [三分钟演示小抄](docs/三分钟演示小抄.md)
 
 ## 更新记录
+
+### v1.2.0
+
+- 补充 10 个功能测试，测试总数达到 24 个
+- 覆盖服务器新增/修改/删除冲突、规则增删改查、批量日志、看板汇总/趋势/分布/TOP、异常统计、观察员越权
+- 测试全部通过，使用 H2 内存库，不依赖 MySQL
 
 ### v1.1.0
 

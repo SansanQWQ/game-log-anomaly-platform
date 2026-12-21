@@ -27,7 +27,7 @@ mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql
 mvnw.cmd test
 ```
 
-14 个测试，使用 H2 内存库，不依赖本机 MySQL。
+24 个测试，使用 H2 内存库，不依赖本机 MySQL。
 
 ## 配置
 
