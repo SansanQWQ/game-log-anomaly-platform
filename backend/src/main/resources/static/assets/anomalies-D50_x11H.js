@@ -1,0 +1,1 @@
+import{r as a}from"./request-C-WpuIQt.js";const o=s=>a.get("/anomalies",{params:s}),n=()=>a.get("/anomalies/stats"),l=(s,t)=>a.patch(`/anomalies/${s}/handle`,{status:t}),m=()=>a.post("/anomalies/detect");export{m as d,n as g,l as h,o as q};

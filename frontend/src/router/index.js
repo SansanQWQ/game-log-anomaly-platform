@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
-import { getToken } from '../utils/auth'
+import { getToken, isAdmin } from '../utils/auth'
 
 const routes = [
   {
@@ -48,6 +48,12 @@ const routes = [
         name: 'rules',
         component: () => import('../views/Rules.vue'),
         meta: { title: '检测规则', subtitle: '配置错误风暴、关键字与日志量检测策略' }
+      },
+      {
+        path: 'users',
+        name: 'users',
+        component: () => import('../views/Users.vue'),
+        meta: { title: '用户权限', subtitle: '管理员分配用户角色与访问权限', adminOnly: true }
       }
     ]
   },
@@ -75,6 +81,9 @@ router.beforeEach((to) => {
   }
   if (!token) {
     return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.adminOnly && !isAdmin()) {
+    return '/dashboard'
   }
   return true
 })

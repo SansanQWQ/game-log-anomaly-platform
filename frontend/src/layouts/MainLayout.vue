@@ -11,7 +11,7 @@
 
       <div class="menu-label">工作台</div>
       <el-menu :default-active="activePath" router class="side-menu" :collapse="false">
-        <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">
+        <el-menu-item v-for="item in visibleMenus" :key="item.path" :index="item.path">
           <el-icon><component :is="item.icon" /></el-icon>
           <span>{{ item.title }}</span>
         </el-menu-item>
@@ -123,7 +123,7 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { clearAuth, getUser, roleLabel } from '../utils/auth'
+import { clearAuth, getUser, isAdmin, roleLabel } from '../utils/auth'
 import { logout } from '../api/auth'
 
 const route = useRoute()
@@ -135,8 +135,11 @@ const menus = [
   { path: '/servers', title: '服务器管理', icon: 'Monitor' },
   { path: '/logs', title: '日志检索', icon: 'Document' },
   { path: '/anomalies', title: '异常中心', icon: 'WarningFilled' },
-  { path: '/rules', title: '检测规则', icon: 'SetUp' }
+  { path: '/rules', title: '检测规则', icon: 'SetUp' },
+  { path: '/users', title: '用户权限', icon: 'User', adminOnly: true }
 ]
+
+const visibleMenus = computed(() => menus.filter((item) => !item.adminOnly || isAdmin()))
 
 const user = computed(() => getUser() || { username: '未登录', role: 'VIEWER' })
 const initial = computed(() => (user.value.username || 'G').slice(0, 1).toUpperCase())

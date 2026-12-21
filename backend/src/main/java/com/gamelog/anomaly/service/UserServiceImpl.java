@@ -8,6 +8,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -44,5 +46,31 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean existsByUsername(String username) {
         return userDao.findByUsername(username) != null;
+    }
+
+    @Override
+    public List<User> listUsers() {
+        return userDao.findAll();
+    }
+
+    @Override
+    @Transactional
+    public User updateRole(Long id, String role) {
+        User user = userDao.findById(id);
+        if (user == null) {
+            throw BusinessException.notFound("用户");
+        }
+        String normalized = role == null ? "" : role.trim().toUpperCase();
+        if (!RolePermissions.isValid(normalized)) {
+            throw new BusinessException(400, "角色只能是 ADMIN、ANALYST 或 VIEWER");
+        }
+        if (RolePermissions.ADMIN.equals(user.getRole())
+                && !RolePermissions.ADMIN.equals(normalized)
+                && userDao.countByRole(RolePermissions.ADMIN) <= 1) {
+            throw new BusinessException(400, "系统至少需要一个管理员");
+        }
+        userDao.updateRole(id, normalized);
+        user.setRole(normalized);
+        return user;
     }
 }

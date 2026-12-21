@@ -55,7 +55,7 @@ class AuthAndSecurityTest {
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username":"newuser","password":"123456","email":"new@test.com"}
+                                {"username":"newuser","password":"abc123","email":"new@test.com"}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
@@ -108,10 +108,21 @@ class AuthAndSecurityTest {
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username":"admin","password":"123456"}
+                                {"username":"admin","password":"abc123"}
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(409));
+    }
+
+    @Test
+    void registerShouldRejectWeakPassword() throws Exception {
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"weakuser","password":"123456","email":"weak@test.com"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400));
     }
 
     private String login(String username, String password) throws Exception {

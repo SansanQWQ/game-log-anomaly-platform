@@ -64,8 +64,25 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
+    public List<User> findAll() {
+        return jdbcTemplate.query("select * from users order by id", ROW_MAPPER);
+    }
+
+    @Override
+    public int updateRole(Long id, String role) {
+        return jdbcTemplate.update("update users set role = ? where id = ?", role, id);
+    }
+
+    @Override
     public long count() {
         Long count = jdbcTemplate.queryForObject("select count(*) from users", Long.class);
+        return count == null ? 0 : count;
+    }
+
+    @Override
+    public long countByRole(String role) {
+        Long count = jdbcTemplate.queryForObject(
+                "select count(*) from users where role = ?", Long.class, role);
         return count == null ? 0 : count;
     }
 }

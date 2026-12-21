@@ -61,7 +61,7 @@
               v-model="form.password"
               size="large"
               type="password"
-              placeholder="6~20 个字符"
+              placeholder="6~20 个字符，必须包含字母和数字"
               :prefix-icon="Lock"
               show-password
             />
@@ -126,7 +126,8 @@ const rules = {
   email: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 20, message: '密码长度在 6~20 个字符', trigger: 'blur' }
+    { min: 6, max: 20, message: '密码长度在 6~20 个字符', trigger: 'blur' },
+    { pattern: /^(?=.*[A-Za-z])(?=.*\d).+$/, message: '密码必须同时包含字母和数字', trigger: 'blur' }
   ],
   confirmPassword: [{ required: true, validator: validateConfirm, trigger: 'blur' }]
 }

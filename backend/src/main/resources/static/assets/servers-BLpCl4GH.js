@@ -1,1 +1,0 @@
-import{r as s}from"./request-BZxre6Ca.js";const a=e=>s.get("/servers",{params:e}),v=e=>s.post("/servers",e),o=(e,r)=>s.put(`/servers/${e}`,r),c=e=>s.delete(`/servers/${e}`),p=(e,r)=>s.patch(`/servers/${e}/status`,null,{params:{status:r}});export{o as a,v as c,c as d,a as l,p as u};

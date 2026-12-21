@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gamelog.anomaly.dao.AnomalyDao;
 import com.gamelog.anomaly.dao.GameServerDao;
 import com.gamelog.anomaly.dao.LogEntryDao;
+import com.gamelog.anomaly.dao.UserDao;
 import com.gamelog.anomaly.domain.Anomaly;
 import com.gamelog.anomaly.domain.GameServer;
 import com.gamelog.anomaly.domain.LogEntry;
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -51,6 +53,9 @@ class MoreApiTest {
 
     @Autowired
     private AnomalyDao anomalyDao;
+
+    @Autowired
+    private UserDao userDao;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -265,6 +270,22 @@ class MoreApiTest {
                                 """))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value(403));
+    }
+
+    @Test
+    void adminCanChangeUserRole() throws Exception {
+        Long viewerId = userDao.findByUsername("viewer").getId();
+
+        mockMvc.perform(patch("/users/" + viewerId + "/role")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"role\":\"ANALYST\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.username").value("viewer"))
+                .andExpect(jsonPath("$.data.role").value("ANALYST"));
+
+        mockMvc.perform(get("/users").header("Authorization", "Bearer " + viewerToken))
+                .andExpect(status().isForbidden());
     }
 
     private GameServer createServer(String name) {
